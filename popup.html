@@ -6,7 +6,7 @@
   <title>Webseite speichern</title>
   <style>
     body { width: 260px; margin: 0; padding: 16px; font: 14px/1.45 Arial, sans-serif; color: #202124; }
-    button { width: 100%; border: 0; border-radius: 4px; padding: 10px 12px; background: #0060df; color: white; font-weight: 600; cursor: pointer; }
+    button { width: 100%; border: 0; border-radius: 4px; padding: 10px 12px; background: #0060df; color: white; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
     button:hover { background: #0250bb; }
     button:disabled { opacity: .65; cursor: wait; }
     #status { min-height: 20px; margin-top: 12px; overflow-wrap: anywhere; }
@@ -15,7 +15,8 @@
   </style>
 </head>
 <body>
-  <button id="save">Als temporäre Datei speichern</button>
+  <button id="saveHtml">Als HTML-Datei speichern</button>
+  <button id="savePdf">Als PDF-Datei speichern</button>
   <div id="status" role="status" aria-live="polite"></div>
   <script src="popup.js"></script>
 </body>
