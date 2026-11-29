@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "Webseite als temporäre Datei speichern",
+  "version": "1.0",
+  "description": "Speichert den Inhalt der aktuellen Webseite als temporäre Datei.",
+  "permissions": ["activeTab", "downloads", "tabs"],
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "Webseite als temporäre Datei speichern",
+    "default_icon": "icons/icon-48.png"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  }
+}
