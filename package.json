@@ -1,0 +1,26 @@
+{
+  "name": "bewerbung-plugin",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Browser-Erweiterung (Chrome & Firefox): Webseite als HTML, Markdown oder PDF speichern – optional mit eigenen Dateien als ZIP.",
+  "scripts": {
+    "lint": "web-ext lint",
+    "build": "web-ext build --overwrite-dest",
+    "start:firefox": "web-ext run --target firefox-desktop",
+    "start:chrome": "web-ext run --target chromium"
+  },
+  "webExt": {
+    "sourceDir": ".",
+    "artifactsDir": "dist",
+    "ignoreFiles": [
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      "dist",
+      "temp"
+    ]
+  },
+  "devDependencies": {
+    "web-ext": "^8.3.0"
+  }
+}

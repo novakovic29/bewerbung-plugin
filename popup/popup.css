@@ -1,11 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Webseite speichern</title>
-  <style>
-    body { 
+body { 
       width: 260px; 
       margin: 0; 
       padding: 16px; 
@@ -93,11 +86,23 @@
       margin-bottom: 5px;
       font-weight: bold;
     }
-    .file-input {
-      width: 100%;
-      padding: 5px;
-      border: 1px solid #ccc;
+    .file-drop-area {
+      border: 2px dashed #ccc;
       border-radius: 4px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.3s;
+    }
+    .file-drop-area.dragover {
+      border-color: #0060df;
+      background-color: #e6f0ff;
+    }
+    .file-drop-area p {
+      margin: 0;
+      font-size: 14px;
+      color: #666;
     }
     .file-list {
       max-height: 150px;
@@ -130,10 +135,6 @@
       min-width: 80px;
       text-align: right;
     }
-    .file-info-container {
-      display: flex;
-      flex-direction: column;
-    }
     .file-header {
       display: flex;
       justify-content: space-between;
@@ -152,65 +153,17 @@
       min-width: 60px;
       text-align: right;
     }
-    
-    /* Ensure popup stays in foreground */
-    body {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      /* Prevent popup from being hidden */
-      visibility: visible !important;
+    .file-list-empty {
+      font-style: italic;
+      color: #999;
+      padding: 5px;
     }
-    
-    /* Keep file input accessible but prevent focus issues */
-    .file-input:focus {
-      outline: 2px solid #0060df;
+    .remove-file {
+      color: #dc3545;
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0 5px;
     }
-  </style>
-</head>
-</file_input_label>
-</file_upload_section>
-</file_item>
-</file_list>
-</file_name>
-</file_size>
-</file_type>
-</head>
-<body>
-  <div class="header">
-    <h3>Webseite speichern</h3>
-    <button class="close-button" id="closeButton">×</button>
-  </div>
-  
-  <button id="saveHtml">Als HTML-Datei speichern</button>
-  <button id="saveMarkdown">Als Markdown-Datei speichern</button>
-  <button id="savePdf">Als PDF-Datei speichern</button>
-  
-  <div class="file-upload-section">
-    <div class="file-input-container">
-      <label class="file-input-label" for="additionalFiles">Zusätzliche Dateien:</label>
-      <input type="file" id="additionalFiles" class="file-input" multiple accept="*/*">
-    </div>
-    <div id="fileList" class="file-list">
-      <div class="file-header">
-        <div class="header-name">Name</div>
-        <div class="header-size">Größe</div>
-        <div class="header-type">Typ</div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="secondary-buttons">
-    <button class="reset-button" id="resetButton">Zurücksetzen</button>
-  </div>
-  
-  <div id="status" role="status" aria-live="polite"></div>
-  <script src="popup.js"></script>
-</body>
-</file_input>
-</file_list>
-</file_name>
-</file_size>
-</file_type>
-</html>
+    .remove-file:hover {
+      color: #a71d2a;
+    }
