@@ -1,15 +1,27 @@
 {
   "manifest_version": 3,
   "name": "Webseite als temporäre Datei speichern",
-  "version": "1.1",
+  "version": "1.2",
   "description": "Speichert den Inhalt der aktuellen Webseite als HTML, Markdown oder PDF – optional zusammen mit eigenen Dateien als ZIP.",
   "permissions": ["activeTab", "downloads", "scripting"],
+  "background": {
+    "service_worker": "background/background.js",
+    "scripts": ["background/background.js"]
+  },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Webseite als temporäre Datei speichern",
+    "default_title": "Webseite speichern (Alt+Shift+S)",
     "default_icon": {
       "48": "icons/icon-48.png",
       "128": "icons/icon-128.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Fenster „Webseite speichern“ öffnen"
     }
   },
   "icons": {
@@ -19,7 +31,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "bewerbung-plugin@example.com",
-      "strict_min_version": "109.0",
+      "strict_min_version": "121.0",
       "data_collection_permissions": {
         "required": ["none"]
       }

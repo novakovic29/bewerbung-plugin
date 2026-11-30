@@ -43,9 +43,15 @@ body {
     button:hover { 
       background: #0250bb; 
     }
-    button:disabled { 
-      opacity: .65; 
-      cursor: wait; 
+    button:disabled,
+    button:disabled:hover {
+      opacity: .65;
+      background: #0060df;
+      cursor: not-allowed;
+    }
+    button.busy,
+    button.busy:hover {
+      cursor: progress;
     }
     .secondary-buttons {
       display: flex;
@@ -152,6 +158,37 @@ body {
     .header-size, .header-type {
       min-width: 60px;
       text-align: right;
+    }
+    .page-info {
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-left: 3px solid #0060df;
+      border-radius: 4px;
+      background: #f1f5fd;
+      overflow-wrap: anywhere;
+    }
+    .page-info:empty {
+      display: none;
+    }
+    .page-info.blocked {
+      border-left-color: #c62828;
+      background: #fdf1f1;
+    }
+    .page-title {
+      font-weight: 600;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .page-host {
+      color: #666;
+      font-size: 12px;
+    }
+    .page-warning {
+      color: #c62828;
+      font-size: 12px;
+      margin-top: 2px;
     }
     .file-list-empty {
       font-style: italic;

@@ -12,7 +12,9 @@
     <h3>Webseite speichern</h3>
     <button class="close-button" id="closeButton">×</button>
   </div>
-  
+
+  <div id="pageInfo" class="page-info" aria-live="polite"></div>
+
   <button id="saveHtml">Als HTML-Datei speichern</button>
   <button id="saveMarkdown">Als Markdown-Datei speichern</button>
   <button id="savePdf">Als PDF-Datei speichern</button>
@@ -21,7 +23,7 @@
     <div class="file-input-container">
       <label class="file-input-label" for="additionalFiles">Zusätzliche Dateien:</label>
       <div class="file-drop-area" id="fileDropArea">
-        <p>Ziehen Sie Dateien hierher<br>oder klicken Sie zum Auswählen</p>
+        <p>Dateien hierher ziehen<br>oder klicken zum Auswählen</p>
       </div>
       <input type="file" id="additionalFiles" class="file-input" multiple accept="*/*" style="display: none;">
     </div>

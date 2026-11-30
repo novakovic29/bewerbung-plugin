@@ -15,6 +15,11 @@ Browser-Erweiterung für **Chrome** und **Firefox**: Sie speichert die gerade ge
 
 Die Dateinamen enthalten den Seitentitel und einen Zeitstempel, z. B. `webseite_Junior_Entwickler_2026-11-30T14-05-09.md`.
 
+### Bedienung
+- **Willkommensseite:** öffnet sich einmalig nach der Installation (nicht bei Updates) und erklärt die Bedienung.
+- **Seiten-Info:** Oben im Fenster stehen Titel und Domain der Seite, die gespeichert wird. Auf Seiten, die nicht gelesen werden können, erscheint ein Hinweis, und die Speicher-Buttons sind gesperrt.
+- **Tastenkürzel:** `Alt+Shift+S` öffnet das Fenster. Ändern lässt es sich unter `chrome://extensions/shortcuts` bzw. in Firefox unter Add-ons → Zahnrad → „Tastenkombinationen verwalten“.
+
 ## Installation (Entwicklung)
 
 ### Chrome / Edge
@@ -24,7 +29,7 @@ Die Dateinamen enthalten den Seitentitel und einen Zeitstempel, z. B. `webseite_
 
 Der Hinweis „Unrecognized manifest key 'browser_specific_settings'“ ist harmlos. Dieser Eintrag ist nur für Firefox gedacht.
 
-### Firefox (ab Version 109)
+### Firefox (ab Version 121)
 1. `about:debugging#/runtime/this-firefox` öffnen
 2. **Temporäres Add-on laden** und die Datei `manifest.json` auswählen
 
@@ -55,11 +60,17 @@ popup/                Das Fenster, das sich beim Klick auf das Symbol öffnet
   file-list.js          Zusatzdateien: Auswahl, Drag & Drop, Liste, Entfernen
   save.js               Die drei Speicherarten (HTML, Markdown, PDF)
   downloads.js          Downloads und ZIP-Erstellung
+  page-info.js          Zeigt an, welche Seite gespeichert wird
   tab.js                Aktiven Tab finden, Code im Tab ausführen
   filenames.js          Dateinamen aus Titel und Zeitstempel
   api.js                Browser-Weiche (browser / chrome)
 content/              Läuft im Tab der Webseite
   page-extract.js       Liest die Seite aus und erzeugt HTML bzw. Markdown
+background/           Läuft unsichtbar im Hintergrund
+  background.js         Öffnet nach der Installation die Willkommensseite
+welcome/              Willkommensseite mit Anleitung
+  welcome.html, welcome.css
+  welcome.js            Zeigt das tatsächlich eingestellte Tastenkürzel an
 lib/                  Fremder Code, nicht verändern
   jszip.min.js          JSZip 3.10.1 (https://stuk.github.io/jszip/)
 icons/                Symbol in 48 und 128 px
@@ -77,7 +88,8 @@ Klick auf Button (popup.js)
                           (schlägt das ZIP fehl, wird alles einzeln heruntergeladen)
 ```
 
-- **Kein Hintergrundskript:** Die ganze Arbeit passiert im Fenster selbst. Das funktioniert in beiden Browsern gleich.
+- **Arbeit im Fenster:** Das Speichern passiert komplett im Fenster selbst. Das funktioniert in beiden Browsern gleich. Das Hintergrundskript öffnet nur die Willkommensseite.
+- **Hintergrundskript für beide Browser:** Im Manifest steht es zweimal. Chrome nutzt `service_worker`, Firefox nutzt `scripts`. Deshalb meldet `npm run lint` (ein Firefox-Werkzeug) eine Warnung zu `service_worker`. Sie ist gewollt.
 - **ES-Module:** Die Dateien in `popup/` nutzen `import`/`export`. `jszip.min.js` wird vorher als normales Skript geladen und stellt `JSZip` global bereit.
 - **Browser-Weiche:** `api.js` exportiert `globalThis.browser ?? globalThis.chrome`, damit derselbe Code in Firefox und Chrome läuft.
 - **Tab-Skript:** `content/page-extract.js` läuft im Tab, nicht im Fenster. Es darf daher nichts aus `popup/` verwenden. Oben in der Datei steht `var` statt `const`, weil sie bei jedem Klick erneut in den Tab geladen wird.
@@ -98,6 +110,7 @@ Klick auf Button (popup.js)
 - PDF und Zusatzdateien können nicht in ein gemeinsames ZIP gepackt werden.
 - Der PDF-Dialog schließt das Erweiterungsfenster. Die Erfolgsmeldung ist danach nicht mehr sichtbar.
 - `npm run lint` meldet eine Warnung `DANGEROUS_EVAL` in `lib/jszip.min.js`. Sie stammt aus der Bibliothek selbst und ist bekannt.
+- Ist `Alt+Shift+S` schon von einer anderen Erweiterung belegt, bleibt das Kürzel leer. Die Willkommensseite weist dann darauf hin.
 
 ## Veröffentlichung
 
