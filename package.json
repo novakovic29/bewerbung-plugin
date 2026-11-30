@@ -6,8 +6,8 @@
   "scripts": {
     "lint": "web-ext lint",
     "build": "web-ext build --overwrite-dest",
-    "start:firefox": "web-ext run --target firefox-desktop",
-    "start:chrome": "web-ext run --target chromium"
+    "start:firefox": "web-ext run --target firefox-desktop --start-url https://de.wikipedia.org/wiki/Bewerbung",
+    "start:chrome": "web-ext run --target chromium --start-url https://de.wikipedia.org/wiki/Bewerbung"
   },
   "webExt": {
     "sourceDir": ".",

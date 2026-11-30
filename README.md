@@ -37,6 +37,8 @@ Voraussetzung ist [Node.js](https://nodejs.org/). Einmalig `npm install` ausfüh
 |---|---|
 | `npm run start:firefox` | Startet Firefox mit geladener Erweiterung, lädt bei Änderungen automatisch neu |
 | `npm run start:chrome` | Dasselbe für Chrome |
+
+Beide Befehle starten den Browser mit einem leeren Test-Profil und öffnen eine Testseite. Die Erweiterung findest du oben rechts über das Puzzle-Symbol, mit der Stecknadel heftest du sie an.
 | `npm run lint` | Prüft Manifest und Code auf Fehler |
 | `npm run build` | Erstellt das Paket für die Stores in `dist/` |
 
