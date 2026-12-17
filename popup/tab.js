@@ -21,9 +21,17 @@ export async function runInTab(tabId, details) {
   }
 }
 
-// Lädt content/page-extract.js in den Tab und ruft dort extractPageInTab(format) auf.
+// Bibliotheken zuerst, page-extract.js zuletzt – es benutzt die Bibliotheken.
+const EXTRACT_FILES = [
+  "lib/readability.js",
+  "lib/turndown.js",
+  "lib/turndown-plugin-gfm.js",
+  "content/page-extract.js"
+];
+
+// Lädt die Dateien in den Tab und ruft dort extractPageInTab(format) auf.
 export async function extractFromTab(tabId, format) {
-  await runInTab(tabId, { files: ["content/page-extract.js"] });
+  await runInTab(tabId, { files: EXTRACT_FILES });
   const results = await runInTab(tabId, { func: (f) => extractPageInTab(f), args: [format] });
   const result = results && results[0] && results[0].result;
   if (!result || !result.content) {

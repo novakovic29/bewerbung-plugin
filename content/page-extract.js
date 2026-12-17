@@ -1,39 +1,19 @@
 // Diese Datei wird NICHT im Fenster geladen, sondern per scripting.executeScript
 // in den geöffneten Tab eingefügt. Danach ruft popup/tab.js extractPageInTab(format) auf.
 //
+// Vorher lädt tab.js die Bibliotheken aus lib/ in den Tab:
+//   Readability (lib/readability.js)  → findet den Hauptinhalt, wie die Leseansicht in Firefox
+//   TurndownService (lib/turndown.js) → wandelt HTML in Markdown um
+//   turndownPluginGfm (lib/turndown-plugin-gfm.js) → Tabellen und Durchgestrichenes
+//
 // "var" statt "const": Die Datei kann mehrmals in denselben Tab eingefügt werden,
 // "const" würde dann den Fehler "already declared" auslösen.
 
-var SKIP_TAGS = new Set([
-  "script", "style", "noscript", "template", "svg", "canvas", "iframe",
-  "head", "button", "input", "select", "textarea", "option"
-]);
-
-var BLOCK_TAGS = new Set([
-  "div", "section", "article", "main", "header", "footer", "nav", "aside",
-  "figure", "figcaption", "address", "details", "summary", "dl", "dt", "dd", "form"
-]);
-
-var CONTENT_SELECTORS = ["main", "article", ".content", "#content", ".post", ".entry"];
-
-var MARKDOWN_HANDLERS = {
-  h1: heading, h2: heading, h3: heading, h4: heading, h5: heading, h6: heading,
-  p: paragraph,
-  br: () => "\n",
-  hr: () => "\n\n---\n\n",
-  strong: (node, depth) => wrapInline(node, depth, "**"),
-  b: (node, depth) => wrapInline(node, depth, "**"),
-  em: (node, depth) => wrapInline(node, depth, "*"),
-  i: (node, depth) => wrapInline(node, depth, "*"),
-  code: (node) => `\`${node.textContent}\``,
-  pre: codeBlock,
-  a: link,
-  img: image,
-  ul: list,
-  ol: list,
-  blockquote: blockquote,
-  table: table
-};
+// Wird nur gebraucht, wenn Readability keinen Hauptinhalt findet und die ganze Seite umgewandelt wird.
+var REMOVE_TAGS = [
+  "script", "style", "noscript", "template", "iframe", "canvas",
+  "button", "input", "select", "textarea", "nav"
+];
 
 // ---------- Einstieg ----------
 
@@ -80,121 +60,47 @@ ${content}
 // ---------- Markdown ----------
 
 function buildMarkdown(frames) {
-  const root = CONTENT_SELECTORS.map((s) => document.querySelector(s)).find(Boolean) || document.body;
-  const title = document.title ? `# ${document.title}\n\n` : "";
-  const body = root ? convert(root, 0) : "";
-  return tidyMarkdown(title + body + frames.map(frameToMarkdown).join(""));
+  const turndown = createTurndown();
+  const article = readArticle();
+  const title = (article && article.title) || document.title;
+  const body = turndown.turndown(article ? article.content : document.body);
+  const parts = [markdownHeader(title), body, ...frames.map((frame) => frameToMarkdown(frame, turndown))];
+  return parts.filter(Boolean).join("\n\n").trim() + "\n";
 }
 
-function frameToMarkdown(frame) {
+// Readability verändert das Dokument, das es liest – deshalb bekommt es eine Kopie.
+// Gibt null zurück, wenn kein Hauptinhalt erkannt wird.
+function readArticle() {
+  try {
+    const article = new Readability(document.cloneNode(true)).parse();
+    return article && article.content ? article : null;
+  } catch (error) {
+    console.warn("Readability failed, converting the whole page:", error);
+    return null;
+  }
+}
+
+function createTurndown() {
+  const turndown = new TurndownService({
+    headingStyle: "atx",        // # Überschrift
+    codeBlockStyle: "fenced",   // ``` Codeblöcke ```
+    bulletListMarker: "-",
+    emDelimiter: "*"
+  });
+  turndown.use(turndownPluginGfm.gfm);
+  turndown.remove(REMOVE_TAGS);
+  return turndown;
+}
+
+// Titel und Quelle oben in der Datei – so sieht man später, woher die Anzeige stammt.
+function markdownHeader(title) {
+  const heading = title ? `# ${title.trim()}\n\n` : "";
+  return `${heading}Quelle: <${location.href}>`;
+}
+
+function frameToMarkdown(frame, turndown) {
   const body = frame.doc && frame.doc.body
-    ? convert(frame.doc.body, 0)
+    ? turndown.turndown(frame.doc.body)
     : "_Inhalt nicht zugänglich (fremde Seite)_";
-  return `\n\n---\n**IFrame Content** (Source: ${frame.src})\n\n${body}`;
-}
-
-// Wandelt einen Knoten (und alles darin) in Markdown um.
-function convert(node, depth) {
-  if (node.nodeType === Node.TEXT_NODE) return node.textContent.replace(/\s+/g, " ");
-  if (node.nodeType !== Node.ELEMENT_NODE || SKIP_TAGS.has(node.localName)) return "";
-  const handler = MARKDOWN_HANDLERS[node.localName];
-  if (handler) return handler(node, depth);
-  const inner = convertChildren(node, depth);
-  return BLOCK_TAGS.has(node.localName) ? `\n${inner}\n` : inner;
-}
-
-function convertChildren(node, depth) {
-  return Array.from(node.childNodes).map((child) => convert(child, depth)).join("");
-}
-
-// **fett** / *kursiv* – Leerzeichen am Rand bleiben außerhalb der Sternchen.
-function wrapInline(node, depth, marker) {
-  const raw = convertChildren(node, depth);
-  const text = raw.trim();
-  if (!text) return raw;
-  const lead = /^\s/.test(raw) ? " " : "";
-  const trail = /\s$/.test(raw) ? " " : "";
-  return `${lead}${marker}${text}${marker}${trail}`;
-}
-
-function heading(node, depth) {
-  const text = convertChildren(node, depth).trim();
-  return text ? `\n\n${"#".repeat(Number(node.localName[1]))} ${text}\n\n` : "";
-}
-
-function paragraph(node, depth) {
-  return `\n\n${convertChildren(node, depth).trim()}\n\n`;
-}
-
-function codeBlock(node) {
-  return `\n\n\`\`\`\n${node.textContent.replace(/\n$/, "")}\n\`\`\`\n\n`;
-}
-
-function link(node, depth) {
-  const text = convertChildren(node, depth).trim();
-  const href = node.getAttribute("href") ? node.href : "";
-  if (text && href && !href.startsWith("javascript:")) return `[${text}](${href})`;
-  return text;
-}
-
-function image(node) {
-  return node.src ? `![${node.alt || ""}](${node.src})` : "";
-}
-
-function list(node, depth) {
-  const items = Array.from(node.children).filter((child) => child.localName === "li");
-  const lines = items.map((li, i) => listItem(li, i, node.localName, depth));
-  return `\n${lines.join("\n")}\n`;
-}
-
-function listItem(li, index, listTag, depth) {
-  const prefix = listTag === "ol" ? `${index + 1}. ` : "- ";
-  const text = convertChildren(li, depth + 1).replace(/\n{2,}/g, "\n").trim();
-  return `${"  ".repeat(depth)}${prefix}${text}`;
-}
-
-function blockquote(node, depth) {
-  const text = convertChildren(node, depth).trim();
-  return `\n\n${text.split("\n").map((line) => "> " + line).join("\n")}\n\n`;
-}
-
-function table(node, depth) {
-  const rows = Array.from(node.querySelectorAll("tr"))
-    .map((tr) => tableRow(tr, depth))
-    .filter((cells) => cells.length);
-  if (!rows.length) return "";
-  const lines = rows.map((cells) => `| ${cells.join(" | ")} |`);
-  lines.splice(1, 0, `|${" --- |".repeat(rows[0].length)}`);
-  return `\n\n${lines.join("\n")}\n\n`;
-}
-
-function tableRow(tr, depth) {
-  return Array.from(tr.children)
-    .filter((cell) => cell.localName === "td" || cell.localName === "th")
-    .map((cell) => tableCell(cell, depth));
-}
-
-function tableCell(cell, depth) {
-  return convertChildren(cell, depth).replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
-}
-
-// ---------- Aufräumen ----------
-
-// Leerzeichen/Leerzeilen aufräumen – Codeblöcke (ungerade Teile) bleiben unverändert.
-function tidyMarkdown(markdown) {
-  return markdown
-    .split(/(\n```\n[\s\S]*?\n```\n)/)
-    .map((part, i) => (i % 2 === 1 ? part : tidySegment(part)))
-    .join("")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-function tidySegment(text) {
-  return text.split("\n").map(tidyLine).join("\n");
-}
-
-// Listenzeilen behalten ihre Einrückung, alle anderen Zeilen werden getrimmt.
-function tidyLine(line) {
-  return /^\s*(- |\d+\. )/.test(line) ? line.trimEnd() : line.trim();
+  return `---\n\n**IFrame Content** (Source: ${frame.src})\n\n${body}`;
 }

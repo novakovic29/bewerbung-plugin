@@ -5,7 +5,7 @@ Browser-Erweiterung für **Chrome** und **Firefox**: Sie speichert die gerade ge
 ## Funktionen
 
 - **Als HTML speichern**: die komplette Seite, inklusive lesbarer iframes
-- **Als Markdown speichern**: der Hauptinhalt als gut lesbarer Text, mit Überschriften, Listen, Links, Tabellen, Bildern und Codeblöcken
+- **Als Markdown speichern**: nur der Hauptinhalt (ohne Menüs, Cookie-Banner, „Ähnliche Jobs“ usw.) als gut lesbarer Text, mit Überschriften, Listen, Links, Tabellen, Bildern und Codeblöcken. Oben stehen Titel und Quell-Adresse der Seite.
 - **Als PDF speichern**
   - Firefox: eigener PDF-Speicherdialog
   - Chrome: Druckdialog, dort „Als PDF speichern“ wählen
@@ -65,7 +65,7 @@ popup/                Das Fenster, das sich beim Klick auf das Symbol öffnet
   filenames.js          Dateinamen aus Titel und Zeitstempel
   api.js                Browser-Weiche (browser / chrome)
 content/              Läuft im Tab der Webseite
-  page-extract.js       Liest die Seite aus und erzeugt HTML bzw. Markdown
+  page-extract.js       Liest die Seite aus und erzeugt HTML bzw. Markdown (mit den Bibliotheken aus lib/)
 background/           Läuft unsichtbar im Hintergrund
   background.js         Öffnet nach der Installation die Willkommensseite
 welcome/              Willkommensseite mit Anleitung
@@ -73,6 +73,9 @@ welcome/              Willkommensseite mit Anleitung
   welcome.js            Zeigt das tatsächlich eingestellte Tastenkürzel an
 lib/                  Fremder Code, nicht verändern
   jszip.min.js          JSZip 3.10.1 (https://stuk.github.io/jszip/)
+  readability.js        Mozilla Readability 0.6.0, Apache-2.0: findet den Hauptinhalt (https://github.com/mozilla/readability)
+  turndown.js           Turndown 7.2.5, MIT: HTML → Markdown (https://github.com/mixmark-io/turndown)
+  turndown-plugin-gfm.js  turndown-plugin-gfm 1.0.2, MIT: Tabellen und Durchgestrichenes
 icons/                Symbol in 48 und 128 px
 ```
 
@@ -81,8 +84,12 @@ icons/                Symbol in 48 und 128 px
 ```
 Klick auf Button (popup.js)
   └─▶ aktiven Tab ermitteln (tab.js)
-  └─▶ content/page-extract.js in den Tab laden und extractPageInTab(format) aufrufen
-        └─▶ liefert { title, content } als HTML oder Markdown
+  └─▶ lib/readability.js, lib/turndown*.js und content/page-extract.js in den Tab laden,
+      dann extractPageInTab(format) aufrufen
+        └─▶ HTML:     komplette Seite
+            Markdown: Readability findet den Hauptinhalt, Turndown macht Markdown daraus
+                      (findet Readability nichts, wird die ganze Seite umgewandelt)
+        └─▶ liefert { title, content }
   └─▶ ohne Zusatzdateien: Datei herunterladen (downloads.js)
       mit Zusatzdateien:  ZIP bauen (JSZip) und herunterladen
                           (schlägt das ZIP fehl, wird alles einzeln heruntergeladen)
@@ -92,7 +99,8 @@ Klick auf Button (popup.js)
 - **Hintergrundskript für beide Browser:** Im Manifest steht es zweimal. Chrome nutzt `service_worker`, Firefox nutzt `scripts`. Deshalb meldet `npm run lint` (ein Firefox-Werkzeug) eine Warnung zu `service_worker`. Sie ist gewollt.
 - **ES-Module:** Die Dateien in `popup/` nutzen `import`/`export`. `jszip.min.js` wird vorher als normales Skript geladen und stellt `JSZip` global bereit.
 - **Browser-Weiche:** `api.js` exportiert `globalThis.browser ?? globalThis.chrome`, damit derselbe Code in Firefox und Chrome läuft.
-- **Tab-Skript:** `content/page-extract.js` läuft im Tab, nicht im Fenster. Es darf daher nichts aus `popup/` verwenden. Oben in der Datei steht `var` statt `const`, weil sie bei jedem Klick erneut in den Tab geladen wird.
+- **Tab-Skript:** `content/page-extract.js` läuft im Tab, nicht im Fenster. Es darf daher nichts aus `popup/` verwenden. Oben in der Datei steht `var` statt `const`, weil sie bei jedem Klick erneut in den Tab geladen wird. Aus demselben Grund dürfen die Bibliotheken in `lib/` oben keine `const`/`let`/`class` haben (die jetzigen Versionen haben keine).
+- **Readability arbeitet auf einer Kopie:** Readability verändert das Dokument, das es liest. Deshalb bekommt es `document.cloneNode(true)`, damit die geöffnete Seite unverändert bleibt.
 - **Code-Stil:** Jede Funktion hat höchstens 14 Zeilen. Jede Datei in `popup/` hat genau eine Aufgabe.
 
 ### Berechtigungen
@@ -109,7 +117,8 @@ Klick auf Button (popup.js)
 - Inhalte aus iframes fremder Webseiten sind aus Sicherheitsgründen nicht zugänglich. Sie werden im Ergebnis nur als Hinweis vermerkt.
 - PDF und Zusatzdateien können nicht in ein gemeinsames ZIP gepackt werden.
 - Der PDF-Dialog schließt das Erweiterungsfenster. Die Erfolgsmeldung ist danach nicht mehr sichtbar.
-- `npm run lint` meldet eine Warnung `DANGEROUS_EVAL` in `lib/jszip.min.js`. Sie stammt aus der Bibliothek selbst und ist bekannt.
+- `npm run lint` meldet eine Warnung `DANGEROUS_EVAL` in `lib/jszip.min.js` und zwei Warnungen `UNSAFE_VAR_ASSIGNMENT` in `lib/readability.js`. Sie stammen aus den Bibliotheken selbst und sind bekannt. Readability setzt `innerHTML` nur in der Kopie der Seite.
+- Readability erkennt den Hauptinhalt nicht auf jeder Seite perfekt. Bei sehr kurzen Seiten wird im Zweifel die ganze Seite umgewandelt.
 - Ist `Alt+Shift+S` schon von einer anderen Erweiterung belegt, bleibt das Kürzel leer. Die Willkommensseite weist dann darauf hin.
 
 ## Veröffentlichung
