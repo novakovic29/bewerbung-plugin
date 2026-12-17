@@ -18,7 +18,13 @@
       <select id="statusFilter">
         <option value="">Alle</option>
       </select>
+      <div class="backup-buttons">
+        <button id="exportButton" type="button">Sicherung herunterladen</button>
+        <button id="importButton" type="button">Sicherung einspielen</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
     </div>
+    <p id="backupStatus" class="backup-status" role="status" aria-live="polite"></p>
 
     <div id="list" class="list"></div>
 

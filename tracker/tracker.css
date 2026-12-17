@@ -54,9 +54,45 @@ h1 {
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin: 20px 0 16px;
+  margin: 20px 0 6px;
+}
+
+.backup-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.backup-buttons button {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.backup-buttons button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.backup-status {
+  min-height: 1.5em;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.backup-status.success {
+  color: var(--zusage);
+}
+
+.backup-status.error {
+  color: var(--red);
 }
 
 input,

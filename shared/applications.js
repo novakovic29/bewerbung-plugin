@@ -81,3 +81,12 @@ function normalizeUrl(url) {
     return url || "";
   }
 }
+
+// Übernimmt Bewerbungen aus einer Sicherung. Vorhandene (gleiche id) bleiben unverändert.
+export async function importApplications(applications) {
+  const stored = await api.storage.local.get(null);
+  const fresh = applications.filter((application) => !((KEY_PREFIX + application.id) in stored));
+  const entries = Object.fromEntries(fresh.map((application) => [KEY_PREFIX + application.id, application]));
+  if (fresh.length) await api.storage.local.set(entries);
+  return { added: fresh.length, skipped: applications.length - fresh.length };
+}

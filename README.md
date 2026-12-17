@@ -12,6 +12,7 @@ Browser-Erweiterung für **Chrome** und **Firefox**: Sie merkt sich Stellenanzei
   - Titel, Firma, Ort und Notizen direkt bearbeiten, wird automatisch gespeichert
   - Nach Status filtern, Zähler oben
   - Gespeicherte Anzeige ansehen, als Markdown herunterladen, Original öffnen, löschen
+  - **Sicherung**: alle Bewerbungen als JSON-Datei herunterladen und wieder einspielen (z. B. auf einem anderen Rechner oder nach einer Neuinstallation). Beim Einspielen wird nur ergänzt, vorhandene Bewerbungen bleiben unverändert.
 - **Als HTML speichern**: die komplette Seite, inklusive lesbarer iframes
 - **Als Markdown speichern**: nur der Hauptinhalt (ohne Menüs, Cookie-Banner, „Ähnliche Jobs“ usw.) als gut lesbarer Text, mit Überschriften, Listen, Links, Tabellen, Bildern und Codeblöcken. Oben stehen Titel und Quell-Adresse der Seite.
 - **Als PDF speichern**
@@ -75,6 +76,8 @@ tracker/              Übersichtsseite „Meine Bewerbungen“
   tracker.html, tracker.css
   tracker.js            Einstieg: Liste anzeigen, filtern, zählen
   card.js               Eine Bewerbung als Karte: bearbeiten, Status, Anzeige, löschen
+  backup.js             Sicherung herunterladen und einspielen (mit Prüfung jedes Eintrags)
+  download.js           Text als Datei herunterladen
 shared/               Wird von popup/ und tracker/ gemeinsam benutzt
   applications.js       Bewerbungen laden, anlegen, ändern, löschen (storage.local)
   filenames.js          Dateinamen aus Titel und Zeitstempel
@@ -118,6 +121,7 @@ Klick auf Button (popup.js)
 - **Tab-Skript:** `content/page-extract.js` läuft im Tab, nicht im Fenster. Es darf daher nichts aus `popup/` verwenden. Oben in der Datei steht `var` statt `const`, weil sie bei jedem Klick erneut in den Tab geladen wird. Aus demselben Grund dürfen die Bibliotheken in `lib/` oben keine `const`/`let`/`class` haben (die jetzigen Versionen haben keine).
 - **Readability arbeitet auf einer Kopie:** Readability verändert das Dokument, das es liest. Deshalb bekommt es `document.cloneNode(true)`, damit die geöffnete Seite unverändert bleibt.
 - **Bewerbungen speichern:** Jede Bewerbung liegt in `storage.local` unter einem eigenen Schlüssel `application:<id>`. Fenster und Übersicht können so gleichzeitig schreiben, ohne sich gegenseitig zu überschreiben. Die Übersicht hört auf `storage.onChanged` und baut sich neu auf, wenn im Fenster eine Bewerbung dazukommt. Bei bloßen Änderungen baut sie sich nicht neu auf, sonst ginge beim Tippen der Cursor verloren.
+- **Sicherung:** Die Datei hat die Form `{ format: "bewerbung-plugin-sicherung", version: 1, exportedAt, applications: [...] }`. Beim Einspielen wird jeder Eintrag geprüft (id, gültiger Status, Datum) und auf die bekannten Felder reduziert. Ungültige Einträge werden übersprungen und gezählt. Ändert sich das Format später, wird `version` erhöht. Sicherungen einer neueren Version werden abgelehnt.
 - **Sicherheit:** Texte aus Anzeigen werden in der Übersicht nur per `textContent`/`value` eingesetzt, nie als HTML. Der Link zur Original-Anzeige wird nur für `http(s)`-Adressen gesetzt.
 - **Code-Stil:** Jede Funktion hat höchstens 14 Zeilen. Jede Datei in `popup/` hat genau eine Aufgabe.
 
@@ -132,7 +136,7 @@ Klick auf Button (popup.js)
 
 ## Bekannte Einschränkungen
 
-- Die Bewerbungsliste liegt **nur in diesem Browser** und wird nicht synchronisiert. Wird die Erweiterung deinstalliert, ist die Liste weg. Eine Sicherung (Export/Import) fehlt noch.
+- Die Bewerbungsliste liegt **nur in diesem Browser** und wird nicht synchronisiert. Wird die Erweiterung deinstalliert, ist die Liste weg. Deshalb regelmäßig über „Sicherung herunterladen“ sichern.
 - Browser-eigene Seiten (`chrome://…`, `about:…`) und die Web-Stores können nicht gelesen werden.
 - Inhalte aus iframes fremder Webseiten sind aus Sicherheitsgründen nicht zugänglich. Sie werden im Ergebnis nur als Hinweis vermerkt.
 - PDF und Zusatzdateien können nicht in ein gemeinsames ZIP gepackt werden.

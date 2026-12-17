@@ -2,6 +2,7 @@
 // Alle Texte werden mit textContent/value gesetzt, nie als HTML – so kann eine Anzeige keinen Code einschleusen.
 import { STATUSES, statusLabel, updateApplication, deleteApplication } from "../shared/applications.js";
 import { makeSafeTitle } from "../shared/filenames.js";
+import { downloadText } from "./download.js";
 
 const template = document.getElementById("cardTemplate");
 const SAVE_DELAY_MS = 400;
@@ -87,10 +88,5 @@ function setupOriginalLink(card, url) {
 
 function downloadMarkdown(card, application) {
   const title = card.querySelector(".field-title").value;
-  const blob = new Blob([application.markdown || ""], { type: "text/markdown;charset=utf-8" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${makeSafeTitle(title)}.md`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  downloadText(application.markdown || "", `${makeSafeTitle(title)}.md`, "text/markdown");
 }
