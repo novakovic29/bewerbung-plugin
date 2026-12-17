@@ -1,5 +1,5 @@
 // Zeigt oben im Fenster, welche Seite gespeichert wird – oder warum das nicht geht.
-import { api } from "./api.js";
+import { api } from "../shared/api.js";
 
 // Seiten, auf denen Browser keinen Erweiterungs-Code zulassen.
 const BLOCKED_HOSTS = ["chromewebstore.google.com", "chrome.google.com", "addons.mozilla.org", "microsoftedge.microsoft.com"];

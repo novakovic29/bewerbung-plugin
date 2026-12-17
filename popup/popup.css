@@ -204,3 +204,30 @@ body {
     .remove-file:hover {
       color: #a71d2a;
     }
+    .track-button {
+      background: #16803c;
+    }
+    .track-button:hover {
+      background: #116630;
+    }
+    .track-button:disabled,
+    .track-button:disabled:hover {
+      background: #16803c;
+    }
+    .link-button {
+      background: none;
+      color: #0060df;
+      padding: 0;
+      font-weight: normal;
+      text-align: left;
+    }
+    .link-button:hover {
+      background: none;
+      text-decoration: underline;
+    }
+    .section-label {
+      margin: 6px 0 8px;
+      padding-top: 12px;
+      border-top: 1px solid #ddd;
+      font-weight: bold;
+    }

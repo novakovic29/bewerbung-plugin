@@ -1,9 +1,17 @@
 # Bewerbungs-Plugin – Webseite speichern
 
-Browser-Erweiterung für **Chrome** und **Firefox**: Sie speichert die gerade geöffnete Webseite (z. B. eine Stellenanzeige) als **HTML**, **Markdown** oder **PDF**. Auf Wunsch packt sie eigene Dateien (z. B. Lebenslauf und Zeugnisse) mit dazu, dann als **ZIP**.
+Browser-Erweiterung für **Chrome** und **Firefox**: Sie merkt sich Stellenanzeigen in einer **Bewerbungsliste** mit Status und Notizen. Außerdem speichert sie die gerade geöffnete Webseite (z. B. eine Stellenanzeige) als **HTML**, **Markdown** oder **PDF**. Auf Wunsch packt sie eigene Dateien (z. B. Lebenslauf und Zeugnisse) mit dazu, dann als **ZIP**.
 
 ## Funktionen
 
+- **Als Bewerbung merken**: übernimmt die Anzeige in die Bewerbungsliste, mit dem kompletten Anzeigentext als Markdown
+  - Stellentitel, Firma, Ort und „gültig bis“ werden automatisch erkannt, wenn die Seite Stellendaten im Format [schema.org/JobPosting](https://schema.org/JobPosting) enthält (das tun viele Jobportale). Sonst wird der Seitentitel übernommen.
+  - Dieselbe Anzeige wird nicht doppelt gemerkt.
+- **Meine Bewerbungen** (Übersichtsseite): alle gemerkten Stellen, neueste zuerst
+  - Status: Gemerkt → Beworben → Gespräch → Zusage / Absage, mit Datum der letzten Änderung
+  - Titel, Firma, Ort und Notizen direkt bearbeiten, wird automatisch gespeichert
+  - Nach Status filtern, Zähler oben
+  - Gespeicherte Anzeige ansehen, als Markdown herunterladen, Original öffnen, löschen
 - **Als HTML speichern**: die komplette Seite, inklusive lesbarer iframes
 - **Als Markdown speichern**: nur der Hauptinhalt (ohne Menüs, Cookie-Banner, „Ähnliche Jobs“ usw.) als gut lesbarer Text, mit Überschriften, Listen, Links, Tabellen, Bildern und Codeblöcken. Oben stehen Titel und Quell-Adresse der Seite.
 - **Als PDF speichern**
@@ -57,15 +65,23 @@ popup/                Das Fenster, das sich beim Klick auf das Symbol öffnet
   popup.html            Aufbau des Fensters
   popup.css             Aussehen
   popup.js              Einstieg: verbindet Buttons mit den Funktionen
+  track.js              „Als Bewerbung merken“ und Übersicht öffnen
   file-list.js          Zusatzdateien: Auswahl, Drag & Drop, Liste, Entfernen
   save.js               Die drei Speicherarten (HTML, Markdown, PDF)
   downloads.js          Downloads und ZIP-Erstellung
   page-info.js          Zeigt an, welche Seite gespeichert wird
   tab.js                Aktiven Tab finden, Code im Tab ausführen
+tracker/              Übersichtsseite „Meine Bewerbungen“
+  tracker.html, tracker.css
+  tracker.js            Einstieg: Liste anzeigen, filtern, zählen
+  card.js               Eine Bewerbung als Karte: bearbeiten, Status, Anzeige, löschen
+shared/               Wird von popup/ und tracker/ gemeinsam benutzt
+  applications.js       Bewerbungen laden, anlegen, ändern, löschen (storage.local)
   filenames.js          Dateinamen aus Titel und Zeitstempel
   api.js                Browser-Weiche (browser / chrome)
 content/              Läuft im Tab der Webseite
-  page-extract.js       Liest die Seite aus und erzeugt HTML bzw. Markdown (mit den Bibliotheken aus lib/)
+  page-extract.js       Liest die Seite aus und erzeugt HTML bzw. Markdown (mit den Bibliotheken aus lib/),
+                        dazu die Stellendaten (JobPosting)
 background/           Läuft unsichtbar im Hintergrund
   background.js         Öffnet nach der Installation die Willkommensseite
 welcome/              Willkommensseite mit Anleitung
@@ -101,6 +117,8 @@ Klick auf Button (popup.js)
 - **Browser-Weiche:** `api.js` exportiert `globalThis.browser ?? globalThis.chrome`, damit derselbe Code in Firefox und Chrome läuft.
 - **Tab-Skript:** `content/page-extract.js` läuft im Tab, nicht im Fenster. Es darf daher nichts aus `popup/` verwenden. Oben in der Datei steht `var` statt `const`, weil sie bei jedem Klick erneut in den Tab geladen wird. Aus demselben Grund dürfen die Bibliotheken in `lib/` oben keine `const`/`let`/`class` haben (die jetzigen Versionen haben keine).
 - **Readability arbeitet auf einer Kopie:** Readability verändert das Dokument, das es liest. Deshalb bekommt es `document.cloneNode(true)`, damit die geöffnete Seite unverändert bleibt.
+- **Bewerbungen speichern:** Jede Bewerbung liegt in `storage.local` unter einem eigenen Schlüssel `application:<id>`. Fenster und Übersicht können so gleichzeitig schreiben, ohne sich gegenseitig zu überschreiben. Die Übersicht hört auf `storage.onChanged` und baut sich neu auf, wenn im Fenster eine Bewerbung dazukommt. Bei bloßen Änderungen baut sie sich nicht neu auf, sonst ginge beim Tippen der Cursor verloren.
+- **Sicherheit:** Texte aus Anzeigen werden in der Übersicht nur per `textContent`/`value` eingesetzt, nie als HTML. Der Link zur Original-Anzeige wird nur für `http(s)`-Adressen gesetzt.
 - **Code-Stil:** Jede Funktion hat höchstens 14 Zeilen. Jede Datei in `popup/` hat genau eine Aufgabe.
 
 ### Berechtigungen
@@ -110,9 +128,11 @@ Klick auf Button (popup.js)
 | `activeTab` | Zugriff auf den aktuellen Tab, nur nach Klick auf das Symbol |
 | `scripting` | Code im Tab ausführen, um die Seite auszulesen |
 | `downloads` | Dateien herunterladen |
+| `storage` | Bewerbungsliste lokal im Browser speichern |
 
 ## Bekannte Einschränkungen
 
+- Die Bewerbungsliste liegt **nur in diesem Browser** und wird nicht synchronisiert. Wird die Erweiterung deinstalliert, ist die Liste weg. Eine Sicherung (Export/Import) fehlt noch.
 - Browser-eigene Seiten (`chrome://…`, `about:…`) und die Web-Stores können nicht gelesen werden.
 - Inhalte aus iframes fremder Webseiten sind aus Sicherheitsgründen nicht zugänglich. Sie werden im Ergebnis nur als Hinweis vermerkt.
 - PDF und Zusatzdateien können nicht in ein gemeinsames ZIP gepackt werden.

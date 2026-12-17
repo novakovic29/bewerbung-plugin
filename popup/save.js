@@ -1,6 +1,6 @@
 // Die drei Speicherarten: HTML, Markdown, PDF.
-import { api } from "./api.js";
-import { buildFileNames } from "./filenames.js";
+import { api } from "../shared/api.js";
+import { buildFileNames } from "../shared/filenames.js";
 import { extractFromTab, runInTab } from "./tab.js";
 import { saveContent, downloadFilesIndividually } from "./downloads.js";
 

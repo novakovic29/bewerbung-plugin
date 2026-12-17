@@ -1,0 +1,224 @@
+:root {
+  --blue: #0060df;
+  --red: #c62828;
+  --text: #202124;
+  --muted: #5f6368;
+  --bg: #f6f8fc;
+  --card: #ffffff;
+  --border: #dde3ec;
+  --gemerkt: #6c757d;
+  --beworben: #0060df;
+  --gespraech: #b26a00;
+  --zusage: #16803c;
+  --absage: #c62828;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue: #5b9bff;
+    --red: #ef6b6b;
+    --text: #e8eaed;
+    --muted: #a0a5ab;
+    --bg: #1b1c1f;
+    --card: #26282c;
+    --border: #3a3d42;
+    --gemerkt: #a0a5ab;
+    --beworben: #5b9bff;
+    --gespraech: #f0a640;
+    --zusage: #4cc27a;
+    --absage: #ef6b6b;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 32px 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 Arial, sans-serif;
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.summary {
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 20px 0 16px;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select,
+textarea {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--status-color, var(--gemerkt));
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.card[data-status="gemerkt"] { --status-color: var(--gemerkt); }
+.card[data-status="beworben"] { --status-color: var(--beworben); }
+.card[data-status="gespraech"] { --status-color: var(--gespraech); }
+.card[data-status="zusage"] { --status-color: var(--zusage); }
+.card[data-status="absage"] { --status-color: var(--absage); }
+
+.card-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.fields {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+/* Felder sehen aus wie Text, bis man darauf klickt. */
+.fields input {
+  border-color: transparent;
+  background: transparent;
+  padding: 2px 6px;
+  margin-left: -6px;
+}
+
+.fields input:hover {
+  border-color: var(--border);
+}
+
+.field-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field-company {
+  flex: 2;
+}
+
+.field-location {
+  flex: 1;
+}
+
+.field-status {
+  font-weight: 600;
+  color: var(--status-color);
+  border-color: var(--status-color);
+}
+
+.meta {
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.field-notes {
+  width: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.posting {
+  margin-top: 8px;
+}
+
+.posting summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+
+.posting-text {
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 13px/1.5 Consolas, monospace;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.actions a {
+  color: var(--blue);
+}
+
+.actions button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--blue);
+}
+
+.actions button:hover,
+.actions a:hover {
+  text-decoration: underline;
+}
+
+.actions .delete-button {
+  margin-left: auto;
+  color: var(--red);
+}
+
+.empty {
+  padding: 32px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="./tracker.css">
+  <title>Meine Bewerbungen</title>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Meine Bewerbungen</h1>
+      <div id="summary" class="summary" aria-live="polite"></div>
+    </header>
+
+    <div class="toolbar">
+      <label for="statusFilter">Anzeigen:</label>
+      <select id="statusFilter">
+        <option value="">Alle</option>
+      </select>
+    </div>
+
+    <div id="list" class="list"></div>
+
+    <p id="empty" class="empty" hidden>
+      Noch keine Bewerbungen gemerkt.<br>
+      Öffne eine Stellenanzeige, klicke auf das Symbol der Erweiterung (oder drücke Alt+Shift+S)
+      und wähle <strong>„Als Bewerbung merken“</strong>.
+    </p>
+  </main>
+
+  <template id="cardTemplate">
+    <article class="card">
+      <div class="card-head">
+        <div class="fields">
+          <input class="field-title" data-field="title" aria-label="Stellentitel" placeholder="Stellentitel">
+          <div class="field-row">
+            <input class="field-company" data-field="company" aria-label="Firma" placeholder="Firma">
+            <input class="field-location" data-field="location" aria-label="Ort" placeholder="Ort">
+          </div>
+        </div>
+        <select class="field-status" aria-label="Status"></select>
+      </div>
+      <div class="meta"></div>
+      <textarea class="field-notes" data-field="notes" aria-label="Notizen"
+        placeholder="Notizen, z. B. Ansprechpartner, Gehaltswunsch, nächster Schritt …"></textarea>
+      <details class="posting">
+        <summary>Gespeicherte Anzeige</summary>
+        <pre class="posting-text"></pre>
+      </details>
+      <div class="actions">
+        <a class="original-link" target="_blank" rel="noopener noreferrer">Original-Anzeige öffnen</a>
+        <button class="download-button" type="button">Anzeige als Markdown herunterladen</button>
+        <button class="delete-button" type="button">Löschen</button>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="./tracker.js"></script>
+</body>
+</html>

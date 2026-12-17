@@ -17,11 +17,12 @@ var REMOVE_TAGS = [
 
 // ---------- Einstieg ----------
 
-// format = "html" → komplettes HTML, format = "markdown" → Hauptinhalt als Markdown
+// format = "html" → komplettes HTML
+// format = "markdown" → Hauptinhalt als Markdown, dazu Stellendaten (job), falls die Seite welche hat
 function extractPageInTab(format) {
   const frames = readFrames();
-  const content = format === "html" ? buildHtml(frames) : buildMarkdown(frames);
-  return { title: document.title, content };
+  if (format === "html") return { title: document.title, content: buildHtml(frames) };
+  return { title: document.title, content: buildMarkdown(frames), job: readJobPosting() };
 }
 
 function readFrames() {
@@ -103,4 +104,64 @@ function frameToMarkdown(frame, turndown) {
     ? turndown.turndown(frame.doc.body)
     : "_Inhalt nicht zugänglich (fremde Seite)_";
   return `---\n\n**IFrame Content** (Source: ${frame.src})\n\n${body}`;
+}
+
+// ---------- Stellendaten ----------
+
+// Viele Jobportale beschreiben die Stelle zusätzlich maschinenlesbar im Format schema.org/JobPosting,
+// versteckt in <script type="application/ld+json">. Gibt null zurück, wenn es das nicht gibt.
+function readJobPosting() {
+  const posting = readJsonLd().flatMap(flattenJsonLd).find(isJobPosting);
+  if (!posting) return null;
+  const organization = posting.hiringOrganization;
+  return {
+    title: cleanText(posting.title),
+    company: cleanText(typeof organization === "string" ? organization : organization && organization.name),
+    location: readJobLocation(posting.jobLocation),
+    datePosted: cleanText(posting.datePosted),
+    validThrough: cleanText(posting.validThrough)
+  };
+}
+
+function readJsonLd() {
+  return Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+    .map(parseJson)
+    .filter(Boolean);
+}
+
+function parseJson(script) {
+  try {
+    return JSON.parse(script.textContent);
+  } catch (error) {
+    return null;
+  }
+}
+
+// Die Daten können eine Liste sein oder in "@graph" stecken – alles zu einer flachen Liste machen.
+function flattenJsonLd(data) {
+  if (Array.isArray(data)) return data.flatMap(flattenJsonLd);
+  if (!data || typeof data !== "object") return [];
+  return Array.isArray(data["@graph"]) ? [data, ...data["@graph"].flatMap(flattenJsonLd)] : [data];
+}
+
+function isJobPosting(item) {
+  const type = item["@type"];
+  return Array.isArray(type) ? type.includes("JobPosting") : type === "JobPosting";
+}
+
+// Bei mehreren Arbeitsorten werden alle Orte genannt, z. B. "Berlin, Hamburg".
+function readJobLocation(jobLocation) {
+  const places = Array.isArray(jobLocation) ? jobLocation : [jobLocation];
+  const towns = places.map((place) => {
+    const address = place && place.address;
+    return cleanText(typeof address === "string" ? address : address && address.addressLocality);
+  });
+  return [...new Set(towns.filter(Boolean))].join(", ");
+}
+
+// Texte können HTML-Zeichen wie &amp; enthalten. DOMParser wandelt sie um, ohne etwas auszuführen.
+function cleanText(value) {
+  if (typeof value !== "string") return "";
+  const text = new DOMParser().parseFromString(value, "text/html").documentElement.textContent;
+  return text.replace(/\s+/g, " ").trim();
 }

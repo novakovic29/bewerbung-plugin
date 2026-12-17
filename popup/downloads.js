@@ -1,7 +1,7 @@
 // Dateien herunterladen – einzeln oder als ZIP.
 // JSZip kommt als globale Variable aus lib/jszip.min.js (in popup.html geladen).
-import { api } from "./api.js";
-import { buildFileNames } from "./filenames.js";
+import { api } from "../shared/api.js";
+import { buildFileNames } from "../shared/filenames.js";
 
 // Lädt einen Blob (oder eine vom Nutzer gewählte Datei) herunter und gibt den Namen zurück.
 export async function downloadBlob(blob, filename) {

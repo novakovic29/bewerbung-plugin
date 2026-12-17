@@ -3,9 +3,10 @@ import { getActiveTab } from "./tab.js";
 import { saveAsHtml, saveAsMarkdown, saveAsPdf } from "./save.js";
 import { getSelectedFiles, resetFiles, setupFileSelection } from "./file-list.js";
 import { showPageInfo } from "./page-info.js";
+import { saveAsApplication, openTracker } from "./track.js";
 
 const status = document.getElementById("status");
-const SAVE_BUTTON_IDS = ["saveHtml", "saveMarkdown", "savePdf"];
+const SAVE_BUTTON_IDS = ["trackJob", "saveHtml", "saveMarkdown", "savePdf"];
 
 function showStatus(text, className = "") {
   status.className = className;
@@ -56,6 +57,8 @@ function init() {
   setupFileSelection();
   document.getElementById("closeButton").addEventListener("click", () => window.close());
   document.getElementById("resetButton").addEventListener("click", handleReset);
+  document.getElementById("openTracker").addEventListener("click", openTracker);
+  setupSaveButton("trackJob", saveAsApplication, "Bewerbung");
   setupSaveButton("saveHtml", saveAsHtml, "");
   setupSaveButton("saveMarkdown", saveAsMarkdown, "Markdown");
   setupSaveButton("savePdf", saveAsPdf, "PDF");

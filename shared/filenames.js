@@ -6,7 +6,7 @@ function makeTimestamp(date) {
 }
 
 // Macht aus dem Seitentitel einen gültigen Dateinamen-Teil.
-function makeSafeTitle(title) {
+export function makeSafeTitle(title) {
   const safeTitle = String(title || "webseite")
     .replace(/[\\/:*?\"<>|\u0000-\u001f]/g, "_")
     .replace(/[. ]+$/g, "")

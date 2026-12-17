@@ -1,5 +1,5 @@
 // Zugriff auf den geöffneten Tab: Tab finden, Code darin ausführen, Seite auslesen.
-import { api } from "./api.js";
+import { api } from "../shared/api.js";
 
 const PAGE_NOT_ACCESSIBLE =
   "Auf diese Seite hat die Erweiterung keinen Zugriff (z. B. Browser-Einstellungsseiten oder der Web Store).";
